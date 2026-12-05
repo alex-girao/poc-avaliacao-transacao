@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// ATENÇÃO: regras ABERTAS, apenas para a POC com dados fictícios.
+// Qualquer pessoa com a configuração do app pode ler e escrever nestas coleções.
+// Não use com dados reais. Ver README, seção "Riscos de segurança".
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /contas/{id} {
+      allow read: if true;
+      // Saldo nunca negativo, mesmo para escritas fora do app.
+      allow create, update: if request.resource.data.saldo is number
+                            && request.resource.data.saldo >= 0;
+      allow delete: if false;
+    }
+    match /funcionarios/{id} {
+      allow read, write: if true;
+    }
+    match /transacoes/{id} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+    match /controle/{id} {
+      allow read, write: if true;
+    }
+  }
+}
